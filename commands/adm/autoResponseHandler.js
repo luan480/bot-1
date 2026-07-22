@@ -1,6 +1,6 @@
 /* ========================================================================
    ARQUIVO: commands/adm/autoResponseHandler.js
-   DESCRIÇÃO: Ouve o chat e responde se encontrar um gatilho.
+   DESCRIÇÃO: Ouve o chat e responde se encontrar um gatilho de forma precisa.
    ======================================================================== */
 
 const { Events } = require('discord.js');
@@ -19,10 +19,18 @@ module.exports = (client) => {
 
         // Verifica cada gatilho salvo
         for (const [gatilho, respostas] of Object.entries(db)) {
-            // Se a mensagem contém o gatilho (ex: "bom dia" em "olá bom dia grupo")
-            // Você pode mudar .includes() para === se quiser resposta exata
-            if (conteudo.includes(gatilho)) {
+            const gatilhoLimpo = gatilho.toLowerCase().trim();
+            
+            // Cria uma expressão regular para garantir que é a PALAVRA EXATA isolada,
+            // evitando que "oi" ative em "coisa" ou "moita".
+            const regex = new RegExp(`(^|\\s)${gatilhoLimpo}(\\s|$)`, 'i');
+
+            if (regex.test(conteudo)) {
                 
+                // [OPCIONAL] Chance de ativação (Ex: 50% de chance do bot realmente responder)
+                // Se quiser que ele responda SEMPRE que a palavra exata aparecer, comente ou remova a linha abaixo:
+                if (Math.random() > 0.5) return; // 0.5 significa 50% de chance de ignorar
+
                 let respostaFinal = "";
 
                 // Se for uma lista de respostas, sorteia uma
@@ -33,7 +41,6 @@ module.exports = (client) => {
                     respostaFinal = respostas; // Legado (se for string única)
                 }
 
-                // Responde mencionando a pessoa? (Opcional, aqui está sem menção pra ser mais limpo)
                 try {
                     await message.reply({ content: respostaFinal, allowedMentions: { repliedUser: false } });
                     console.log(`[Auto-Resposta] Gatilho: "${gatilho}" acionado por ${message.author.tag}`);

@@ -1,18 +1,19 @@
 /* ========================================================================
-   ARQUIVO index.js (FINAL - COM SUPORTE A PREFIXO %)
+   ARQUIVO index.js (FINAL - COM SUPORTE A PREFIXO % E CONFIG.JSON)
    ======================================================================== */
 
-require('dotenv').config();
 const { Client, GatewayIntentBits, Collection, Events, MessageFlags } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
+const config = require('./config.json'); // Carrega as configurações do config.json
 
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
         GatewayIntentBits.MessageContent, // Obrigatório para ler %comandos
-        GatewayIntentBits.GuildMembers 
+        GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.GuildMessageReactions // Necessário para escutar remoção/adição de reações
     ],
 });
 
@@ -53,7 +54,13 @@ client.once(Events.ClientReady, async c => {
     try { require('./commands/promocao/promotionHandler.js')(client); } catch(e){}
     try { require('./commands/adm/autoResponseHandler.js')(client); } catch(e){}
     
-    // [NOVO] Carrega o manipulador de comandos de texto (%)
+    // [NOVO] Carrega o sistema de auditoria por remoção de reação (Estorno)
+    try { 
+        require('./commands/promocao/reactionAuditHandler.js')(client); 
+        console.log("✅ Sistema de Auditoria de Reações (Estornos) ativado.");
+    } catch(e) { console.error("❌ Falha ao carregar ReactionAuditHandler:", e); }
+    
+    // Carrega o manipulador de comandos de texto (%)
     try { 
         require('./commands/economy/economyTextHandler.js')(client); 
         console.log("✅ Sistema de Economia via Texto (%) ativado.");
@@ -85,4 +92,5 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 });
 
-client.login(process.env.TOKEN);
+// Realiza o login utilizando o token do config.json
+client.login(config.token);

@@ -3,17 +3,17 @@
    DESCRIÇÃO: Registra os comandos (/) ignorando os arquivos de sistema.
    ======================================================================== */
 
-require('dotenv').config();
 const { REST, Routes } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
+const config = require('./config.json'); // Puxa as credenciais do config.json
 
-// Verifica variáveis de ambiente
-const token = process.env.TOKEN;
-const clientId = process.env.CLIENTID;
+// Puxa token e clientId do config
+const token = config.token;
+const clientId = config.clientId;
 
 if (!token || !clientId) {
-    console.error('❌ ERRO CRÍTICO: "TOKEN" ou "CLIENTID" não encontrados no arquivo .env ou Secrets!');
+    console.error('❌ ERRO CRÍTICO: "token" ou "clientId" não encontrados no config.json!');
     process.exit(1);
 }
 
@@ -23,7 +23,7 @@ const commandsPath = path.join(__dirname, 'commands');
 // --- LISTA DE ARQUIVOS PARA IGNORAR (IMPORTANTE) ---
 // Aqui colocamos tudo que NÃO é comando de barra (/), para não dar erro.
 const systemFiles = [
-    'economyTextHandler.js', // O seu novo sistema de %
+    'economyTextHandler.js', // O seu sistema de %
     'promotionHandler.js', 
     'embedSystem.js', 
     'statusHandler.js', 
